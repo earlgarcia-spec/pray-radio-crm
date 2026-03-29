@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pray Radio — Pastor CRM</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff; --bg2: #f7f7f5; --bg3: #f0efe9;
+    --text: #1a1a1a; --text2: #666; --text3: #999;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --gold: #E3AF4B;
+    --radius: 8px; --radius-lg: 12px;
+    --green-bg: #EAF3DE; --green-fg: #3B6D11;
+    --red-bg: #FCEBEB; --red-fg: #A32D2D;
+    --amber-bg: #FAEEDA; --amber-fg: #854F0B;
+    --blue-bg: #E6F1FB; --blue-fg: #185FA5;
+    --pink-bg: #FBEAF0; --pink-fg: #993556;
+    --purple-bg: #EEEDFE; --purple-fg: #3C3489;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a; --bg2: #242424; --bg3: #2c2c2c;
+      --text: #f0f0f0; --text2: #aaa; --text3: #666;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --green-bg: #1a2e12; --green-fg: #7dc55a;
+      --red-bg: #2e1212; --red-fg: #f07070;
+      --amber-bg: #2e2012; --amber-fg: #f0a840;
+      --blue-bg: #122038; --blue-fg: #6ab4f5;
+      --pink-bg: #2e1222; --pink-fg: #e880b0;
+      --purple-bg: #1e1c3a; --purple-fg: #a89fee;
+    }
+  }
+
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 13px; background: var(--bg3); color: var(--text); min-height: 100vh; }
+
+  .app-header { background: #1a1a1a; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 28px; height: 28px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #1a1a1a; }
+  .logo-text { color: #fff; font-size: 14px; font-weight: 500; }
+  .logo-sub { color: #666; font-size: 12px; margin-left: 4px; }
+  .header-btn { background: none; border: 0.5px solid #444; color: #aaa; padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .header-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .gold-bar { height: 3px; background: var(--gold); }
+
+  .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-val { font-size: 26px; font-weight: 500; line-height: 1; }
+  .stat-val.g { color: var(--green-fg); } .stat-val.r { color: var(--red-fg); }
+  .stat-val.a { color: var(--amber-fg); } .stat-val.p { color: var(--purple-fg); }
+
+  .main-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .tabs { display: flex; border-bottom: 0.5px solid var(--border); padding: 0 20px; }
+  .tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 14px 16px; font-size: 13px; cursor: pointer; color: var(--text2); font-family: inherit; transition: all .15s; }
+  .tab.on { color: var(--text); border-bottom-color: var(--gold); font-weight: 500; }
+  .tab:hover:not(.on) { color: var(--text); }
+
+  .toolbar { display: flex; gap: 8px; padding: 14px 20px; border-bottom: 0.5px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .toolbar input[type=text] { flex: 1; min-width: 160px; height: 34px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); padding: 0 10px; font-size: 13px; font-family: inherit; outline: none; }
+  .toolbar input[type=text]:focus { border-color: var(--gold); }
+  .toolbar select { height: 34px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); padding: 0 8px; font-size: 13px; font-family: inherit; outline: none; min-width: 130px; cursor: pointer; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .4px; border-bottom: 0.5px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; }
+  th:hover { color: var(--text); }
+  th .sa { opacity: .4; font-size: 10px; margin-left: 3px; }
+  th.active .sa { opacity: 1; color: var(--gold); }
+  td { padding: 10px 14px; border-bottom: 0.5px solid var(--border); vertical-align: middle; overflow: hidden; white-space: nowrap; }
+  tr.dr { cursor: pointer; transition: background .1s; }
+  tr.dr:hover td { background: var(--bg2); }
+  tr.dr:last-child td { border-bottom: none; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+  .b-active { background: var(--green-bg); color: var(--green-fg); }
+  .b-churned { background: var(--red-bg); color: var(--red-fg); }
+  .b-hold { background: var(--pink-bg); color: var(--pink-fg); }
+  .b-ok { background: var(--green-bg); color: var(--green-fg); }
+  .b-stale { background: var(--amber-bg); color: var(--amber-fg); }
+  .b-nodate { background: var(--bg2); color: var(--text2); }
+  .b-rescheduled { background: var(--blue-bg); color: var(--blue-fg); }
+  .b-open { background: var(--amber-bg); color: var(--amber-fg); }
+  .b-inprog { background: var(--blue-bg); color: var(--blue-fg); }
+  .b-resolved { background: var(--green-bg); color: var(--green-fg); }
+  .b-yes { background: var(--red-bg); color: var(--red-fg); }
+  .b-no { background: var(--green-bg); color: var(--green-fg); }
+  .b-multi { background: var(--purple-bg); color: var(--purple-fg); }
+  .b-fresh { background: #E1F5EE; color: #0F6E56; }
+  @media (prefers-color-scheme: dark) { .b-fresh { background: #0a2a20; color: #5dcaa5; } }
+
+  /* Fresh content toggle */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--radius); cursor: pointer; user-select: none; }
+  .toggle-row:hover { border-color: var(--gold); }
+  .toggle-label { font-size: 13px; color: var(--text); }
+  .toggle-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .toggle-switch { width: 36px; height: 20px; background: var(--border2); border-radius: 10px; position: relative; transition: background .2s; flex-shrink: 0; }
+  .toggle-switch.on { background: #1D9E75; }
+  .toggle-switch::after { content:''; position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left .2s; }
+  .toggle-switch.on::after { left: 19px; }
+
+  .slot-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--purple-bg); color: var(--purple-fg); font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; margin: 2px; }
+  .slot-pill .rm { background: none; border: none; color: var(--purple-fg); cursor: pointer; font-size: 15px; line-height: 1; padding: 0; opacity: .55; font-family: inherit; }
+  .slot-pill .rm:hover { opacity: 1; }
+  .slot-pills { display: flex; flex-wrap: wrap; gap: 2px; }
+  .slot-count { display: inline-flex; align-items: center; gap: 4px; background: var(--purple-bg); color: var(--purple-fg); font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; }
+  .slots-box { border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); padding: 10px 12px; min-height: 48px; }
+  .slot-add-row { display: flex; gap: 6px; margin-top: 8px; }
+  .slot-add-row input { flex: 1; height: 30px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); padding: 0 10px; font-size: 12px; font-family: inherit; outline: none; }
+  .slot-add-row input:focus { border-color: var(--gold); }
+  .slot-add-row button { height: 30px; padding: 0 12px; background: var(--purple-bg); color: var(--purple-fg); border: none; border-radius: var(--radius); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .slot-add-row button:hover { filter: brightness(.95); }
+
+  .avi { width: 30px; height: 30px; border-radius: 50%; background: var(--blue-bg); color: var(--blue-fg); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .name-cell { display: flex; align-items: center; gap: 8px; }
+  .empty { text-align: center; padding: 48px 20px; color: var(--text2); }
+  .pane-body { padding: 20px; }
+  .pane-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+  .log-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+  .log-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .log-meta { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .alert-card { display: flex; justify-content: space-between; align-items: center; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 10px; cursor: pointer; transition: background .1s; }
+  .alert-card:hover { background: var(--bg3); }
+
+  .btn { height: 34px; padding: 0 14px; border-radius: var(--radius); font-size: 13px; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .btn-primary { background: var(--gold); color: #1a1a1a; border: none; font-weight: 500; }
+  .btn-primary:hover { background: #d4a043; }
+  .btn-ghost { background: none; border: 0.5px solid var(--border2); color: var(--text); }
+  .btn-ghost:hover { background: var(--bg2); }
+  .btn-danger { background: var(--red-bg); color: var(--red-fg); border: none; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius-lg); width: 600px; max-width: 100%; max-height: 90vh; overflow-y: auto; animation: mIn .15s ease; }
+  @keyframes mIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .modal-head { padding: 18px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { font-size: 15px; font-weight: 500; }
+  .modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 2px 6px; border-radius: 4px; line-height: 1; }
+  .modal-close:hover { color: var(--text); background: var(--bg2); }
+  .modal-body { padding: 16px 20px; }
+  .modal-foot { padding: 0 20px 18px; display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  .modal-foot .left { margin-right: auto; }
+
+  .fg { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .fg label { font-size: 11px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .3px; }
+  .fg input, .fg select, .fg textarea { border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none; transition: border-color .15s; }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--gold); }
+  .fg textarea { height: 72px; resize: vertical; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .full { grid-column: span 2; }
+  .section-label { font-size: 11px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px; display: block; }
+
+  .det-hero { display: flex; align-items: center; gap: 12px; padding: 18px 20px 0; }
+  .det-avi { width: 44px; height: 44px; border-radius: 50%; background: var(--blue-bg); color: var(--blue-fg); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .det-badges { display: flex; gap: 6px; padding: 12px 20px 0; flex-wrap: wrap; }
+  .section-hd { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 8px; }
+  .det-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; align-items: flex-start; gap: 12px; }
+  .det-row:last-child { border-bottom: none; }
+  .det-key { color: var(--text2); flex-shrink: 0; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 200; opacity: 0; transition: opacity .2s; pointer-events: none; border: 0.5px solid #444; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 700px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .full { grid-column: span 1; }
+    .container { padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">
+    <div class="logo-mark">P</div>
+    <span class="logo-text">Pray Radio</span>
+    <span class="logo-sub">/ Pastor CRM</span>
+  </div>
+  <button class="header-btn" onclick="exportData()">Export JSON</button>
+</div>
+<div class="gold-bar"></div>
+
+<div class="container">
+  <div class="stats" id="stats"></div>
+  <div class="main-card">
+    <div class="tabs">
+      <button class="tab on" onclick="nav('roster',this)">Roster</button>
+      <button class="tab" onclick="nav('requests',this)">AE requests</button>
+      <button class="tab" onclick="nav('alerts',this)">Content alerts</button>
+    </div>
+
+    <div id="paneRoster">
+      <div class="toolbar">
+        <input type="text" id="q" placeholder="Search pastor, ministry, or slot..." oninput="renderRoster()">
+        <select id="fStatus" onchange="renderRoster()">
+          <option value="">All statuses</option>
+          <option>Active</option><option>On Hold</option><option>Churned</option>
+        </select>
+        <select id="fFlag" onchange="renderRoster()">
+          <option value="">All flags</option>
+          <option>OK</option><option>Fresh weekly</option><option>Stale</option><option>Churned</option>
+        </select>
+        <button class="btn btn-primary" onclick="openAdd()">+ Add pastor</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:21%" onclick="sort('name')" id="th-name">Pastor <span class="sa">↕</span></th>
+            <th style="width:18%" onclick="sort('org')" id="th-org">Ministry <span class="sa">↕</span></th>
+            <th style="width:9%" onclick="sort('status')" id="th-status">Status <span class="sa">↕</span></th>
+            <th style="width:17%">Slots</th>
+            <th style="width:12%" onclick="sort('lastContent')" id="th-lastContent">Last content <span class="sa">↕</span></th>
+            <th style="width:9%">Flag</th>
+            <th style="width:14%" onclick="sort('churnDate')" id="th-churnDate">Churned <span class="sa">↕</span></th>
+          </tr></thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <div id="rosterEmpty" class="empty" style="display:none">No pastors match your filters.</div>
+    </div>
+
+    <div id="paneRequests" style="display:none">
+      <div class="pane-body">
+        <div class="pane-top">
+          <span style="color:var(--text2)">AE-submitted schedule changes and requests</span>
+          <button class="btn btn-primary" onclick="openReqModal()">+ Log request</button>
+        </div>
+        <div id="reqList"></div>
+      </div>
+    </div>
+
+    <div id="paneAlerts" style="display:none">
+      <div class="pane-body">
+        <div style="color:var(--text2);margin-bottom:16px">Pastors who haven't uploaded fresh content in 14+ days</div>
+        <div id="alertList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Pastor Modal -->
+<div class="overlay" id="overlayAdd">
+<div class="modal">
+  <div class="modal-head">
+    <h3 id="addTitle">Add pastor</h3>
+    <button class="modal-close" onclick="closeAll()">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="fg"><label>Pastor name *</label><input id="fn" placeholder="Rev. John Smith"></div>
+      <div class="fg"><label>Ministry / Org</label><input id="fo" placeholder="Grace Community Church"></div>
+      <div class="fg"><label>Email</label><input id="fe" placeholder="john@church.com"></div>
+      <div class="fg"><label>AE contact</label><input id="fae" placeholder="AE name"></div>
+      <div class="fg"><label>Status</label>
+        <select id="fs"><option>Active</option><option>On Hold</option><option>Churned</option></select></div>
+      <div class="fg"><label>Content frequency</label>
+        <select id="fff"><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option><option>Irregular</option></select></div>
+      <div class="fg"><label>Last content date</label><input type="date" id="flc"></div>
+      <div class="fg"><label>Schedule flag</label>
+        <select id="fsf"><option value="">None</option><option>Rescheduled</option><option>On Hold</option></select></div>
+      <div class="fg full">
+        <label style="margin-bottom:6px;display:block">Content delivery</label>
+        <div class="toggle-row" onclick="toggleFresh()">
+          <div>
+            <div class="toggle-label">Delivers fresh content weekly</div>
+            <div class="toggle-sub">Turn on when this pastor consistently provides new content on schedule</div>
+          </div>
+          <div class="toggle-switch" id="freshSwitch"></div>
+        </div>
+      </div>
+      <div class="fg"><label>Churn date</label><input type="date" id="fcd"></div>
+      <div class="fg"><label>Churn reason</label>
+        <select id="fcr"><option value="">—</option><option>No fresh content</option><option>Left platform</option><option>Contract ended</option><option>Schedule conflict</option><option>Other</option></select></div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <span class="section-label">Radio slots</span>
+      <div class="slots-box">
+        <div class="slot-pills" id="formSlotPills"></div>
+        <div class="slot-add-row">
+          <input type="text" id="newSlotInput" placeholder="e.g. Mon/Wed 6am" onkeydown="if(event.key==='Enter'){event.preventDefault();addFormSlot()}">
+          <button onclick="addFormSlot()">+ Add slot</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:5px">Add one slot at a time. Press Enter or click the button.</div>
+    </div>
+
+    <div class="fg"><label>Notes</label><textarea id="fno" placeholder="Context, escalations, follow-up needed..."></textarea></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger left" id="delBtn" style="display:none" onclick="deletePastor()">Delete pastor</button>
+    <button class="btn btn-ghost" onclick="closeAll()">Cancel</button>
+    <button class="btn btn-primary" onclick="savePastor()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="overlayDetail">
+<div class="modal">
+  <div style="display:flex;justify-content:flex-end;padding:12px 16px 0">
+    <button class="modal-close" onclick="closeAll()">×</button>
+  </div>
+  <div class="det-hero">
+    <div class="det-avi" id="detAvi"></div>
+    <div>
+      <div id="detName" style="font-size:16px;font-weight:500"></div>
+      <div id="detOrg" style="font-size:12px;color:var(--text2)"></div>
+    </div>
+  </div>
+  <div class="det-badges" id="detBadges"></div>
+  <div class="modal-body" id="detBody"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="openEditFromDetail()">Edit</button>
+    <button class="btn btn-primary" onclick="closeAll()">Done</button>
+  </div>
+</div>
+</div>
+
+<!-- AE Request Modal -->
+<div class="overlay" id="overlayReq">
+<div class="modal">
+  <div class="modal-head">
+    <h3 id="reqTitle">Log AE request</h3>
+    <button class="modal-close" onclick="closeAll()">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="fg"><label>Pastor *</label><select id="rp" style="width:100%"></select></div>
+      <div class="fg"><label>AE name</label><input id="rae" placeholder="Who submitted this"></div>
+      <div class="fg"><label>Request type</label>
+        <select id="rtype"><option>Schedule change</option><option>Slot reassignment</option><option>Content hold</option><option>Reactivation</option><option>Cancellation</option><option>Other</option></select></div>
+      <div class="fg"><label>Date *</label><input type="date" id="rdate"></div>
+      <div class="fg"><label>New slot (if applicable)</label><input id="rslot" placeholder="e.g. Tue/Thu 7am"></div>
+      <div class="fg"><label>Status</label>
+        <select id="rstatus"><option>Open</option><option>In Progress</option><option>Resolved</option></select></div>
+      <div class="fg full"><label>Details *</label><textarea id="rdet" placeholder="What did the AE request?"></textarea></div>
+      <div class="fg"><label>Follow-up needed?</label>
+        <select id="rfu"><option>Yes</option><option>No</option></select></div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeAll()">Cancel</button>
+    <button class="btn btn-primary" id="reqSaveBtn" onclick="saveRequest()">Log request</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
